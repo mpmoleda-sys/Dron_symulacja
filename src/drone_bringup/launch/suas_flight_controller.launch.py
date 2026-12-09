@@ -30,6 +30,7 @@ def generate_launch_description():
         DeclareLaunchArgument("lost_timeout", default_value="3.0"),
         DeclareLaunchArgument("hover_deadzone_m", default_value="0.5"),
         DeclareLaunchArgument("detection_topic", default_value="/tent_detections"),
+        DeclareLaunchArgument("target_height", default_value="0.0"),
         DeclareLaunchArgument("gimbal_deadzone", default_value="0.06"),
         # Filtr falszywych detekcji: M trafien z ostatnich N klatek przed APPROACH
         # (detekcja chodzi ~7-14 FPS, wiec 6/8 to ok. 0.6-1.1 s potwierdzania)
@@ -70,6 +71,7 @@ def generate_launch_description():
             "lost_timeout":   LaunchConfiguration("lost_timeout"),
             "hover_deadzone_m": LaunchConfiguration("hover_deadzone_m"),
             "detection_topic": LaunchConfiguration("detection_topic"),
+            "target_height":  LaunchConfiguration("target_height"),
             "gimbal_deadzone":    LaunchConfiguration("gimbal_deadzone"),
             "det_confirm_frames": LaunchConfiguration("det_confirm_frames"),
             "det_window_frames":  LaunchConfiguration("det_window_frames"),

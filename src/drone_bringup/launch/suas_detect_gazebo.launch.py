@@ -42,6 +42,17 @@ def generate_launch_description():
                     "topicu), \"0\" = tylko namioty, \"1\" = tylko ludzie. "
                     "Indeksy wypisuje log detektora przy starcie",
     )
+    input_size_arg = DeclareLaunchArgument(
+        "input_size",
+        default_value="1024",
+        description="Rozmiar wejscia YOLO (px). Maly cel (dron z gory) wymaga wiecej, np. 1600",
+    )
+    class_names_arg = DeclareLaunchArgument(
+        "class_names",
+        default_value="",
+        description="Podpisy klas na podgladzie po przecinku, np. \"ptak,dron\". "
+                    "Pusty = namiot, czlowiek",
+    )
     debug_every_n_arg = DeclareLaunchArgument(
         "debug_every_n",
         default_value="1",
@@ -77,7 +88,10 @@ def generate_launch_description():
                 # a node deklaruje ten parametr jako string ("0,1" tez ma dzialac)
                 "classes": ParameterValue(
                     LaunchConfiguration("classes"), value_type=str),
-                "input_size": 1024,
+                "input_size": ParameterValue(
+                    LaunchConfiguration("input_size"), value_type=int),
+                "class_names": ParameterValue(
+                    LaunchConfiguration("class_names"), value_type=str),
                 # ParameterValue(int) bo LaunchConfiguration oddaje string,
                 # a node deklaruje te parametry jako int
                 "debug_every_n": ParameterValue(
@@ -100,6 +114,8 @@ def generate_launch_description():
             confidence_arg,
             camera_topic_arg,
             classes_arg,
+            input_size_arg,
+            class_names_arg,
             debug_every_n_arg,
             debug_jpeg_quality_arg,
             gz_bridge,

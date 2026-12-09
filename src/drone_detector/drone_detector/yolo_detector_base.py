@@ -64,6 +64,9 @@ class YoloDetectorBase(Node):
         # rozdzielenia klas (kazda ma wlasny topic) — zostaje na wypadek, gdyby
         # ktoras klasa generowala smieci i chcialo sie ja wylaczyc.
         self.declare_parameter("classes", "")
+        # Podpisy klas na podgladzie, po przecinku w kolejnosci indeksow,
+        # np. "ptak,dron" dla modelu birds/drone. Pusty = CLASS_NAMES (namiot, czlowiek).
+        self.declare_parameter("class_names", "")
 
         model_path = self.get_parameter("model_path").value
         self.conf = self.get_parameter("conf").value
@@ -78,6 +81,9 @@ class YoloDetectorBase(Node):
         cls_str = self.get_parameter("classes").value.strip()
         # None = bez filtra; ultralytics oczekuje listy indeksow albo None
         self.classes = [int(c) for c in cls_str.split(",") if c.strip()] or None
+        names_str = self.get_parameter("class_names").value.strip()
+        self.class_names = ({i: n.strip() for i, n in enumerate(names_str.split(","))}
+                            if names_str else dict(CLASS_NAMES))
 
         # ── 3. MODEL YOLO ───────────────────────────────────────────
         self.get_logger().info(f"Loading model: {model_path}")
@@ -186,7 +192,7 @@ class YoloDetectorBase(Node):
                 x, y, w, h = det.bounding_box
                 color = CLASS_COLORS.get(det.class_id, UNKNOWN_COLOR)
                 cv2.rectangle(dbg, (int(x), int(y)), (int(x + w), int(y + h)), color, 2)
-                name = CLASS_NAMES.get(det.class_id, str(det.class_id))
+                name = self.class_names.get(det.class_id, str(det.class_id))
                 label = f"{name} {det.confidence:.2f}"
                 if det.track_id >= 0:
                     label += f" #{det.track_id}"

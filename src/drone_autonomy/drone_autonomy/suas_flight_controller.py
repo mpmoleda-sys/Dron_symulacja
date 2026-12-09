@@ -146,6 +146,9 @@ class SuasFlightController(DroneController):
         # Topic detekcji: /tent_detections albo /people_detections. Misja
         # przelacza go pod cel, ktorym sie akurat zajmuje.
         self.declare_parameter('detection_topic', '/tent_detections')
+        # Wysokosc celu nad punktem uzbrojenia [m]. 0 = cel na ziemi (namiot).
+        # Cel w powietrzu (dron): rzut piksela liczony od wysokosci NAD celem.
+        self.declare_parameter('target_height', 0.0)
         # Odejmowanie przechylu ramy od uchybu obrazu. Gimbal NIE jest
         # stabilizowany, wiec gdy dron pochyla sie zeby przyspieszyc, kamera
         # pochyla sie razem z nim i cel "ucieka" po kadrze. Regulator bierze to
@@ -224,6 +227,7 @@ class SuasFlightController(DroneController):
         self.control_rate  = self.get_parameter('control_rate').value
         self.hover_deadzone_m = self.get_parameter('hover_deadzone_m').value
         self.detection_topic = self.get_parameter('detection_topic').value
+        self.target_height = float(self.get_parameter('target_height').value)
         self.tilt_comp = self.get_parameter('tilt_comp').value
         self.cam_yaw_offset = math.radians(
             self.get_parameter('cam_yaw_offset_deg').value)
@@ -466,7 +470,8 @@ class SuasFlightController(DroneController):
             return 0.0, 0.0
         roll = self.veh_roll if self.tilt_comp else 0.0
         pitch = self.veh_pitch if self.tilt_comp else 0.0
-        proj = _project_pixel(self.tent_cx, self.tent_cy, self.altitude,
+        h_above = max(self.altitude - self.target_height, 0.5)  # wysokosc nad celem
+        proj = _project_pixel(self.tent_cx, self.tent_cy, h_above,
                               roll, pitch, 0.0,
                               self.pitch_deg, self.cam_yaw_offset,
                               self.focal_px, self.img_w / 2.0, self.img_h / 2.0,
